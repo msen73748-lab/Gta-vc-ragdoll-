@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o VCRagdoll_stage1.zip
+      - run: unzip -o VCRagdoll_0.4_source.zip
       - run: sed -i 's#/sdcard/Android/data/com.rockstargames.gtavc/files/#/storage/emulated/0/Android_unprotected/data/com.rockstargames.gtavc/mods/#' src/main.cpp
       - run: g++ -std=c++17 -O2 src/ragdoll.cpp tests/test.cpp -o t && ./t
       - run: git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml

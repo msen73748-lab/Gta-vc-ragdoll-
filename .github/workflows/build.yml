@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o VCRagdoll_stage1.zip
+      - run: g++ -std=c++17 -O2 src/ragdoll.cpp tests/test.cpp -o t && ./t
+      - run: git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml
+      - run: |
+          BIN=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          mkdir -p out/arm64-v8a out/armeabi-v7a
+          F="-std=c++17 -O2 -shared -fPIC -static-libstdc++ -Iaml"
+          $BIN/aarch64-linux-android21-clang++ $F src/main.cpp src/ragdoll.cpp -llog -ldl -o out/arm64-v8a/libVCRagdoll.so
+          $BIN/armv7a-linux-androideabi21-clang++ $F src/main.cpp src/ragdoll.cpp -llog -ldl -o out/armeabi-v7a/libVCRagdoll.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VCRagdoll
+          path: out
